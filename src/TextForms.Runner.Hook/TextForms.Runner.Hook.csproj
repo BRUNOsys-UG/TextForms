@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TextForms/TextForms.csproj" />
+    <PackageReference Include="System.Formats.Nrbf" Version="10.0.0" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>TextForms</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.4.3" />
+    <ProjectReference Include="..\TextForms.Terminal\TextForms.Terminal.csproj" />
+    <InternalsVisibleTo Include="TextForms.Tests" />
+    <InternalsVisibleTo Include="TextForms.Runner.Hook" />
+  </ItemGroup>
+
+</Project>

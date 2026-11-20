@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RollForward>LatestMajor</RollForward>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+    <PackageReference Include="System.Threading.AccessControl" Version="8.0.0" />
+    <ProjectReference Include="../TextForms.Runner.Hook/TextForms.Runner.Hook.csproj" />
+    <ProjectReference Include="../TextForms.Compatibility/TextForms.Compatibility.csproj" />
+    <InternalsVisibleTo Include="TextForms.Tests" />
+    <InternalsVisibleTo Include="TextForms.Runner.Tests" />
+  </ItemGroup>
+</Project>

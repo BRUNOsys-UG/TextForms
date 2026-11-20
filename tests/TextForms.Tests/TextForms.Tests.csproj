@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Both runtimes are tested because TextForms relies on a few WinForms internals. -->
+    <TargetFrameworks Condition="'$(TextFormsTestFrameworks)' == ''">net8.0-windows;net10.0-windows</TargetFrameworks>
+    <TargetFrameworks Condition="'$(TextFormsTestFrameworks)' != ''">$(TextFormsTestFrameworks)</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <ProjectReference Include="..\..\src\TextForms\TextForms.csproj" />
+    <ProjectReference Include="..\..\samples\RetroForms\RetroForms.csproj" />
+  </ItemGroup>
+
+</Project>

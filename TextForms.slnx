@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/HelloForms/HelloForms.csproj" />
+    <Project Path="samples/RetroForms/RetroForms.csproj" />
+    <Project Path="samples/PlainWinForms/PlainWinForms.csproj" />
+    <Project Path="samples/PlainWinForms.Dependency/PlainWinForms.Dependency.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TextForms.Terminal/TextForms.Terminal.csproj" />
+    <Project Path="src/TextForms/TextForms.csproj" />
+    <Project Path="src/TextForms.Runner/TextForms.Runner.csproj" />
+    <Project Path="src/TextForms.Runner.Hook/TextForms.Runner.Hook.csproj" />
+    <Project Path="src/TextForms.Compatibility/TextForms.Compatibility.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TextForms.Tests/TextForms.Tests.csproj" />
+    <Project Path="tests/TextForms.Runner.Tests/TextForms.Runner.Tests.csproj" />
+  </Folder>
+</Solution>
