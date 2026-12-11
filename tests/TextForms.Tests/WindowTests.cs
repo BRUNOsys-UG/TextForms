@@ -239,6 +239,18 @@ public sealed class WindowTests
         Assert.Null(SynchronizationContext.Current as TextForms.Interop.TextFormsSynchronizationContext);
     }
 
+    [Fact]
+    public void PostsAfterDisposeCannotRunOrAccumulate()
+    {
+        using var tui = new Tui();
+        var context = SynchronizationContext.Current!;
+        tui.Session.Dispose();
+        context.Post(_ => throw new InvalidOperationException("Disposed session ran a posted callback."), null);
+        var queue = typeof(TerminalSession).GetField("_posted",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(tui.Session)!;
+        Assert.Equal(0, queue.GetType().GetProperty("Count")!.GetValue(queue));
+    }
+
     private delegate bool EnumThreadWindowsCallback(IntPtr window, IntPtr parameter);
 
     [DllImport("user32.dll")]

@@ -31,6 +31,7 @@ public sealed partial class TerminalSession : IDisposable
     private readonly PresenterRegistry _presenters;
     private readonly List<TextWindow> _windows = [];
     private readonly ConcurrentQueue<PostedWork> _posted = new();
+    private readonly object _postGate = new();
     private readonly SynchronizationContext? _previousContext;
     private readonly int _uiThreadId;
     private readonly ScreenBuffer _screen = new(0, 0);
@@ -249,12 +250,13 @@ public sealed partial class TerminalSession : IDisposable
 
     public void Dispose()
     {
-        if (_disposed)
+        lock (_postGate)
         {
-            return;
+            if (_disposed)
+                return;
+            _disposed = true;
         }
 
-        _disposed = true;
         try
         {
             try { _presenters.Dispose(); }
@@ -390,10 +392,14 @@ public sealed partial class TerminalSession : IDisposable
     internal Task<object?> Post(Func<object?> work, bool rethrowOnUiThread)
     {
         var posted = new PostedWork(work, rethrowOnUiThread);
-        _posted.Enqueue(posted);
-        if (_disposed)
+        lock (_postGate)
         {
-            posted.Cancel();
+            if (_disposed)
+            {
+                posted.Cancel();
+                return posted.Completion.Task;
+            }
+            _posted.Enqueue(posted);
         }
 
         return posted.Completion.Task;
