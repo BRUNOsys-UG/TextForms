@@ -43,7 +43,15 @@ dotnet run --project samples/RetroForms -- controls --tui
 | Ctrl+4 | Images | PictureBox, custom image files, proportional rendering |
 | Ctrl+5 | Fonts | fixed block fonts spanning 2, 3, and 4 lines; large button |
 
-An application references `src/TextForms/TextForms.csproj` or the corresponding assemblies. Its entry point is changed to use TextForms:
+Applications can consume TextForms either from NuGet or as a direct project reference.
+
+#### NuGet package
+
+```powershell
+dotnet add package TextForms
+```
+
+The package supports .NET 8.0 and later Windows applications. It provides dedicated assets for `net8.0-windows` and `net10.0-windows`; .NET 9.0 and later compatible Windows runtimes use the nearest compatible asset. The terminal backend depends on the platform-neutral `TextForms.Terminal` package. Its entry point is changed to use TextForms:
 
 ```csharp
 using TextForms;
@@ -51,6 +59,16 @@ using TextForms;
 ApplicationConfiguration.Initialize();
 TextFormsApplication.Run(new MainForm()); // instead of Application.Run(new MainForm())
 ```
+
+#### Direct project reference
+
+For source checkouts or local development, reference the main project directly:
+
+```xml
+<ProjectReference Include="..\TextForms\src\TextForms\TextForms.csproj" />
+```
+
+Adjust the relative path to point from the application project to `src/TextForms/TextForms.csproj`. The referenced project brings `TextForms.Terminal` and `Lib.Harmony` transitively. Use either NuGet or direct project references for the application; do not add both forms of the same `TextForms` assembly.
 
 To use the same build for both GUI and terminal modes, build the application as a console executable:
 

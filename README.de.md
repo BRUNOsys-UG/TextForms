@@ -54,8 +54,15 @@ Minesweeper und Klondike-Solitär. Das Sample `controls` zeigt die Standard-Cont
 | Strg+4 | Bilder | PictureBox, eigene Bilddateien, proportionale Darstellung |
 | Strg+5 | Schrift | feste Blockschrift in 2, 3 und 4 Zeilen, großer Button |
 
-Eine Anwendung referenziert `src/TextForms/TextForms.csproj` beziehungsweise die
-entsprechenden Assemblies. Der Einstieg wird auf TextForms umgestellt:
+Eine Anwendung kann TextForms entweder aus NuGet oder direkt über eine Projektverknüpfung verwenden.
+
+#### NuGet-Paket
+
+```powershell
+dotnet add package TextForms
+```
+
+Das Paket unterstützt Windows-Anwendungen ab .NET 8.0. Es enthält dedizierte Assets für `net8.0-windows` und `net10.0-windows`; kompatible Windows-Runtimes ab .NET 9.0 verwenden das nächstpassende Asset. Das Terminal-Backend verwendet zusätzlich das plattformneutrale Paket `TextForms.Terminal`. Der Einstieg wird auf TextForms umgestellt:
 
 ```csharp
 using TextForms;
@@ -63,6 +70,16 @@ using TextForms;
 ApplicationConfiguration.Initialize();
 TextFormsApplication.Run(new MainForm()); // statt Application.Run(new MainForm())
 ```
+
+#### Direkte Projektverknüpfung
+
+Für lokale Checkouts oder die Entwicklung aus dem Quellbaum kann das Hauptprojekt direkt eingebunden werden:
+
+```xml
+<ProjectReference Include="..\TextForms\src\TextForms\TextForms.csproj" />
+```
+
+Der relative Pfad muss vom Anwendungsprojekt auf `src/TextForms/TextForms.csproj` zeigen. Das eingebundene Projekt bringt `TextForms.Terminal` und `Lib.Harmony` transitiv mit. Verwenden Sie entweder NuGet oder eine direkte Projektverknüpfung für die Anwendung; nicht beide Varianten für dieselbe `TextForms`-Assembly.
 
 Für denselben Build in GUI und Terminal wird die Anwendung als Konsolenprogramm gebaut:
 
