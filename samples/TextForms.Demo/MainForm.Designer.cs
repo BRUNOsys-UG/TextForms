@@ -41,7 +41,7 @@ partial class MainForm
         nameTextBox.Name = "nameTextBox";
         nameTextBox.Size = new Size(290, 23);
         nameTextBox.TabIndex = 1;
-        nameTextBox.Text = "Benny";
+        nameTextBox.Text = "Benedikt";
 
         modeLabel.AutoSize = true;
         modeLabel.Location = new Point(24, 62);

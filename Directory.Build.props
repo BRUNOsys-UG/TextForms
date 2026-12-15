@@ -6,9 +6,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <Version>0.1.0</Version>
-    <Authors>Benny Hübschen</Authors>
+    <Authors>Benedikt Hübschen</Authors>
     <Company>BRUNOsys</Company>
-    <Copyright>Copyright (c) 2026 Benny Hübschen</Copyright>
+    <Copyright>Copyright (c) 2026 Benedikt Hübschen</Copyright>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/BRUNOsys-UG/TextForms</PackageProjectUrl>
     <RepositoryUrl>https://github.com/BRUNOsys-UG/TextForms.git</RepositoryUrl>
