@@ -230,8 +230,6 @@ Tests target .NET 8 and .NET 10. The existing CI workflow runs .NET 8 in Release
 dotnet test tests/TextForms.Tests/TextForms.Tests.csproj -p:TextFormsTestFrameworks=net8.0-windows -f net8.0-windows
 ```
 
-During local testing on November 13, 2026, all 231 tests passed for each target (.NET 8 and .NET 10). Tests cover unmodified form/designer fixtures without native handles, dialogs, focus, validation, threading, virtual ListViews with 100,000 rows, image rendering, block fonts, and host presenters. GUI and TUI samples were also tested locally. Earlier HelloForms console tests confirmed real keyboard/mouse input and a process without native WinForms application windows; this is not a substitute for remote testing.
-
 Key limitations:
 
 - **Windows dependency:** The WinForms backend still requires Windows, user32, and GDI+. Hidden runtime helper/message-only windows may be created. Only TextForms.Terminal is independent of WinForms.

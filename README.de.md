@@ -26,7 +26,7 @@ desselben Builds.
 
 ## Ausprobieren und einbinden
 
-Für vorhandene Fremdanwendungen gibt es den [TextForms Runner](src/TextForms.Runner/README.md).
+Für vorhandene Fremdanwendungen gibt es den [TextForms Runner](src/TextForms.Runner/README.de.md).
 Er startet moderne WinForms-EXEs/DLLs und klassische .NET-Framework-EXEs ohne
 Änderung ihrer Binärdateien. Klassische Anwendungen laufen dabei im
 Kompatibilitätsmodus unter modernem .NET; der Runner ist noch kein CLR-4-Backend.
@@ -330,14 +330,6 @@ mit nur diesem Testziel:
 ```powershell
 dotnet test tests/TextForms.Tests/TextForms.Tests.csproj -p:TextFormsTestFrameworks=net8.0-windows -f net8.0-windows
 ```
-
-Beim lokalen Lauf am 13. November 2026 bestanden alle 231 Tests je Ziel
-(.NET 8 und .NET 10). Geprüft werden unveränderte Formular-/Designer-Fixtures
-ohne native Handles, Dialoge, Fokus, Validierung, Threading, virtuelle ListViews
-mit 100.000 Zeilen, Bilddarstellung, Blockschrift und Host-Presenter.
-GUI- und TUI-Samples wurden außerdem lokal geprüft. Frühere
-HelloForms-Konsolenprüfungen haben echte Tastatur-/Mauseingaben und einen Prozess
-ohne native WinForms-Anwendungsfenster bestätigt; das ersetzt keinen Remote-Test.
 
 Wesentliche Grenzen:
 

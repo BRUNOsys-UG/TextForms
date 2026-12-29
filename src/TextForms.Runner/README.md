@@ -1,233 +1,106 @@
 # TextForms Runner
 
-Startet fremde WinForms-Anwendungen als Textoberfläche, ohne die Originaldateien
-oder ihren Quellcode zu ändern. Der Runner läuft auf Windows. Er benötigt einen
-installierten modernen .NET Desktop Runtime und einen `dotnet`-Host im PATH.
+[Deutsch](README.de.md)
 
-## Bauen und starten
+TextForms Runner launches a Windows Forms application in a terminal on Windows.
+It starts a new process and leaves the application's source code and original
+files unchanged.
 
-Vom Repository-Stamm aus:
+## Build and run
 
-```powershell
-dotnet publish src/TextForms.Runner -c Release --self-contained false -o .artifacts/TextForms.Runner
+Install the .NET 8 SDK or later to build the runner. To run it, you need a
+compatible .NET Desktop Runtime and a `dotnet` host on `PATH`.
 
-.\.artifacts\TextForms.Runner\TextForms.Runner.exe "C:\Programme\MeineAnwendung.exe"
-.\.artifacts\TextForms.Runner\TextForms.Runner.exe "C:\Programme\MeineAnwendung.dll" -- "erstes Argument"
-```
-
-Das **gesamte Ausgabe-Verzeichnis** weitergeben, nicht nur die Runner-EXE.
-Es enthält den Startup-Hook, TextForms und Harmony. Die Zielanwendung bleibt in
-ihrem ursprünglichen Verzeichnis mit ihren eigenen DLLs, Ressourcen und Dateien.
-Das Arbeitsverzeichnis des Aufrufers bleibt erhalten; die BaseDirectory wird
-auf das Verzeichnis der Ziel-Assembly gesetzt.
-
-Bei einem modernen .NET-Apphost (`MeineAnwendung.exe`) lädt der Runner die
-zugehörige `MeineAnwendung.dll`. Bei klassischen, rein verwalteten EXEs wird
-die EXE selbst als Assembly gestartet. Die Zielanwendung läuft in einem eigenen
-Prozess; ihre Argumente und ihr Exitcode werden weitergereicht.
-
-## Single-file-Anwendungen
-
-Gebündelte .NET-EXEs werden automatisch an ihrem Bundle-Header erkannt. Der
-Runner liest das Manifest einschließlich komprimierter Einträge und legt die
-Anwendungsdateien in einem eigenen Cache unter
-`%LOCALAPPDATA%\TextForms\Runner\Bundles` ab. Das ursprüngliche Bundle wird nicht
-verändert. Pfade, Payload-Grenzen und deklarierte Dekompressionsgrößen werden
-vor beziehungsweise während des Schreibens geprüft.
-
-Die Anwendung wird danach mit einer installierten passenden .NET Desktop
-Runtime gestartet. Ihre eigenen DLLs und nativen Abhängigkeiten bleiben erhalten;
-gebündelte Framework-Assemblies werden aus Ausgabe und Dependency-Manifest
-entfernt. Die Runtime-Konfiguration verweist auf die entsprechenden Shared
-Frameworks. So kann Harmony die separate JIT-Bibliothek verwenden, die beim
-direkten Start eines selbstständigen Bundles in der EXE fehlen kann.
-
-Der Cache wird anhand des SHA-256 der vollständigen EXE wiederverwendet. Nach
-dem Beenden aller zugehörigen Anwendungen kann er bei Bedarf gelöscht werden.
-BaseDirectory und Assembly-Pfade zeigen bei diesem Start auf die rekonstruierte
-Anwendung im Cache. Nicht eingebettete Begleitdateien neben der ursprünglichen
-EXE werden nicht automatisch kopiert. Die Argumente des Aufrufers bleiben
-erhalten; Anwendungen, die ihren ursprünglichen EXE-Pfad voraussetzen, müssen
-gesondert geprüft werden. Deaktivierte Startup-Hooks werden nicht umgangen.
-
-Als konkreter Nachweis wurde die unveränderte `LabTrack.exe` (.NET 8,
-self-contained, Single-file, x64) gestartet. Ihr eingebauter `--smoke-test`
-bestand mit eigener Testdatenbank: Anlegen, Ändern, Suche/Statusfilter,
-CSV-Export, Löschen und Validierung. Die Terminalausgabe wurde aufgezeichnet;
-der Bitmap-Screenshot des Samples ist kein Nachweis einer allgemeinen
-`DrawToBitmap`-/OwnerDraw-Unterstützung im Terminal.
-
-## Klassische .NET-Framework-Anwendungen
-
-**Klassische EXEs werden unter modernem .NET ausgeführt, nicht unter CLR 4.**
-Das ist ein Kompatibilitätsmodus für vorhandene Binärdateien. Es ist noch kein
-TextForms-Backend für die originale .NET-Framework-Runtime.
-
-Für exakt erkannte, verschobene Framework-APIs gibt es zusätzlich einen
-Kompatibilitätsadapter. Der alte Konstruktor
-`Mutex(bool, string, out bool, MutexSecurity)` wird in einer privaten Cache-Kopie
-der Eingangsassembly durch `MutexAcl.Create` ersetzt. Alle vier Argumente,
-einschließlich der Zugriffsrechte, bleiben erhalten. Der Originaldatei wird
-nichts geschrieben. Andere Mutex-Überladungen und unbekannte APIs werden nicht
-ersetzt. Die Tests lesen den DACL des erzeugten Mutex zurück und prüfen die
-angeforderten Rechte auch bei Ausführung unter .NET 8.
-
-Diese Kopien liegen unter `%LOCALAPPDATA%\TextForms\Runner\LegacyApis`, getrennt
-nach SHA-256 der Originaldatei. App-Basisverzeichnis, `.exe.config` und die Suche
-nach privaten DLLs verweisen weiterhin auf das Originalverzeichnis. Der Pfad der
-geladenen Assembly und das erste Argument von `Environment.GetCommandLineArgs()`
-zeigen bei einer adaptierten EXE jedoch auf die Kopie. Die Originalsignatur kann
-für geänderten IL-Code nicht neu ausgestellt werden. Eigene Integritätsprüfungen,
-Plug-in-Loader und weitere Framework-APIs sind damit nicht allgemein kompatibel;
-der Adapter bearbeitet derzeit nur die Eingangsassembly.
-
-Die entfernten Typen `System.Security.Cryptography.ProtectedMemory` und
-`MemoryProtectionScope` werden aus dem alten `System.Security` auf
-`TextForms.Compatibility.dll` abgebildet. Diese Fassade ruft wie .NET Framework
-die Windows-Funktionen `SystemFunction040/041` auf. Die Daten werden im
-übergebenen Array verschlüsselt beziehungsweise entschlüsselt; es gibt keinen
-Klartext-Ersatz. Blockgröße (16 Byte), Scope-Werte und Fehler werden geprüft.
-Tests decken Rundläufe aller Scopes, die Zusammenarbeit mit dem originalen
-.NET-Framework-Code in beide Richtungen und die Prozessbindung von `SameProcess`
-ab. Der versionierte Cache verhindert, dass ältere Kopien ohne diese Abbildung
-wiederverwendet werden. Die Kompatibilitäts-DLL gehört zur vollständigen
-Runner-Ausgabe und muss mitgegeben werden.
-
-Für KeePass 2.62 beseitigt diese Abbildung den gemeldeten Mutex-Konstruktorfehler.
-Ein Test mit einer separaten leeren KeePass-Konfiguration erreichte das
-Hauptfenster im Terminal und schloss es wieder. Passwortdatenbanken und
-Kennwortoperationen waren nicht Teil dieses Starttests. Zusätzlich wurde in einem
-separaten .NET-8-Prozess KeePass' tatsächlicher `ProtectedString` mit synthetischen
-UTF-8-Daten instanziiert und wieder ausgelesen; sein gewählter Schutzmodus war
-`ProtectedMemory`. Echte Passwortdatenbanken waren nicht Teil dieser Prüfung.
-
-Der automatisierte Nachweis verwendet eine echte, gegen .NET Framework 4.8
-kompilierte WinForms-EXE mit einer separaten DLL und ohne TextForms-Referenz.
-TextBox, Button, Label, Eventhandler, STA, Argumente und das Schließen wurden in
-einem separaten Prozess geprüft. Alle drei Einstiege werden getestet:
-`Application.Run(Form)`, `Application.Run(ApplicationContext)` mit überschriebenem
-`OnMainFormClosed`, und `Application.Run()` mit `Application.ExitThread()`.
-Die gleichen Tests laufen mit frameworkabhängigen Builds für .NET 8 und .NET 10.
-
-Nicht jede Framework-Anwendung kann unter modernem .NET laufen. Unter anderem
-sind Remoting, zusätzliche AppDomains, alte Framework-Interna, GAC-Abhängigkeiten,
-Binding-Redirects und alte Serialisierungs-/Konfigurationsmechanismen nicht
-allgemein kompatibel. Der Hook setzt `APP_CONFIG_FILE` auf die `.exe.config`;
-das emuliert weder den alten CLR-Konfigurationslader noch sämtliche Framework-APIs.
-Private verwaltete DLLs/EXEs und Satelliten-Assemblies werden im Anwendungsverzeichnis
-gesucht. Zusätzliche private Suchpfade und die GAC-Auflösung werden nicht emuliert.
-Eine typische Drittanbieter-Anwendung muss daher einzeln getestet werden.
-
-Bei einer mit `Requires32Bit` markierten EXE wählt der Runner automatisch den
-installierten x86-Host unter `Program Files (x86)\dotnet`. Der passende x86
-Desktop Runtime muss vorhanden sein. Ein expliziter Host hat Vorrang:
+From the TextForms repository root, publish the runner and choose the command
+that matches your application. Replace the example path with your own.
 
 ```powershell
-.\.artifacts\TextForms.Runner\TextForms.Runner.exe --dotnet "C:\Program Files (x86)\dotnet\dotnet.exe" "C:\Tools\Altprogramm.exe"
+dotnet publish src/TextForms.Runner -c Release --self-contained false -o .\out\runner
+
+.\out\runner\TextForms.Runner.exe "C:\Apps\MyApp.exe"
+.\out\runner\TextForms.Runner.exe "C:\Apps\MyApp.dll" -- "first argument"
 ```
 
-Klassische UI-Ressourcen werden direkt im `ResourceReader` gezielt aus ihren
-NRBF-Daten gelesen. Unterstützt sind Bitmap, Icon, Font, Point/Size/Rectangle
-(einschließlich der F-Varianten), Padding sowie bekannte Enums aus
-`System.Drawing` und `System.Windows.Forms`. Damit funktionieren sowohl
-`GetObject` als auch Ressourcen-Aufzählung und
-`ComponentResourceManager.ApplyResources`. Dazu wird `System.Formats.Nrbf`
-verwendet; allgemeine BinaryFormatter-Deserialisierung wird nicht eingeschaltet.
-Andere serialisierte Anwendungstypen werden von diesem Fallback nicht
-rekonstruiert. Die Regressionstests prüfen auch, dass ein nicht unterstütztes
-Objekt bei abgeschaltetem BinaryFormatter abgewiesen bleibt. Sie enthalten dafür
-echte .NET-Framework-Ressourcendateien;
-`samples/PlainWinForms/CreateLegacyResources.ps1` kann sie mit Windows PowerShell
-neu erzeugen. Der klassische Ressourcenpfad wird unter .NET 8 und der aktuellen
-installierten Desktop-Runtime getestet.
+Keep the entire publish directory together. Leave the application with its own
+dependencies and resources in its original directory.
 
-Zusätzlich zum Testsample wurde das externe Artefakt „Advanced Calculator“
-(`Calculator.exe`, Version 1.0.0.0, 32-Bit-CLR-4-Assembly) unverändert gestartet.
-Seine eingebetteten Bilder und Icons werden geladen. Mit Skript-Mausklicks wurde
-`7 + 5 = 12` in der Terminalanzeige geprüft und die Anwendung mit Alt+F4 beendet.
-Die rechts ausgerichteten TextBox-Anzeigen verwenden jetzt auch im Terminal die
-angegebene Ausrichtung. Das individuelle Layout enthält weiterhin überlappende
-Controls; der Test ist keine Zusage einer pixelgleichen Darstellung.
+## Command line
 
-Die externe `OMF_Editor.exe` wurde ebenfalls unverändert gestartet. Der Test
-prüft den Formularaufbau über `ApplyResources`, die Terminaldarstellung mit
-Menüs und Eingabefeldern und das Schließen per Alt+F4. Das Laden, Bearbeiten und
-Speichern einer OMF-Datei sowie die native `converter.dll` wurden nicht geprüft.
+```text
+TextForms.Runner [options] <application.exe|application.dll> [--] [application arguments]
+```
 
-## Ablauf und Grenzen
+Place runner options before the application path. The optional `--` separates
+the path from the arguments passed to the application. The runner preserves the
+caller's working directory and returns the application's exit code.
 
-Der Runner startet `dotnet exec` mit der Runtime-Konfiguration der modernen
-Zielanwendung, beziehungsweise seiner eigenen im klassischen Kompatibilitätsmodus.
-`DOTNET_STARTUP_HOOKS` lädt TextForms vor dem ursprünglichen `Main`. Der Hook
-normalisiert das Terminal-Layout und startet eine Sitzung, bevor die Anwendung
-Controls erzeugt. `Application.Run` wird zur Sitzung umgeleitet. Bereits
-vorhandene Startup-Hooks bleiben erhalten.
+| Option | Effect |
+| --- | --- |
+| `--help` | Show usage and exit. |
+| `--dotnet <path>` | Select a specific `dotnet.exe` host. |
+| `--input-script <path>` | Read input from a JSON file without an interactive terminal. |
+| `--capture <path>` | Save the final screen on exit, or the VT output stream when using a script. |
 
-- Moderne Zielanwendungen benötigen .NET 8 oder neuer, entweder als
-  frameworkabhängiger Build mit Runtime-Konfiguration oder als unterstütztes
-  Single-file-Bundle. Der klassische Modus verwendet die neueste
-  installierte passende Desktop-Runtime ab .NET 8.
-- Native EXEs, gemischtes C++/CLI, Native AOT und ungebündelte self-contained
-  Deployments werden nicht unterstützt. Für self-contained Single-file-Bundles
-  gilt der oben beschriebene Start über den Cache und eine installierte Runtime.
-- Es gelten die bestehenden TextForms-Control-Grenzen. OwnerDraw, ActiveX,
-  WebViews, direkte HWND-/Win32-Zugriffe und beliebige Fremd-Controls werden nicht
-  automatisch in eine TUI übersetzt.
-- WPF-Oberflächen (`System.Windows.Application`, XAML, DevExpress-XPF) werden
-  nicht gerendert. Bei der untersuchten PDQ-Inventory-Installation ist
-  `PDQInventory.exe` der Kommandozeilen-Einstieg und `PDQInventoryConsole.exe`
-  die grafische WPF-Anwendung. Deren Start führt über
-  `ProductApplication.Initialize<App>` und `BaseApplication : System.Windows.Application`.
-  Der zuvor gemeldete Aufruf von `AppDomainSetup.ShadowCopyFiles` liegt in
-  `AdminArsenal.dll`; ein Adapter für diese Framework-Eigenschaft würde allein
-  noch keine Terminaldarstellung dieser WPF-Oberfläche ermöglichen. Die
-  PDQ-Kommandozeile ist unabhängig vom WinForms-Runner direkt nutzbar.
-- Der erste Runner unterstützt einen UI-Thread. Eigene weitere UI-Threads und
-  gemischter GUI-/TUI-Betrieb sind nicht abgedeckt.
-- Der Prozess wird durch `dotnet` gehostet. EXE-Manifest, Prozesspfad, native
-  DLL-Suchpfade und Selbstneustarts sind nicht identisch zum direkten EXE-Start.
-- Ein laufendes fremdes Fenster wird nicht übernommen; die Anwendung muss mit
-  dem Runner neu gestartet werden.
+For a managed EXE marked `Requires32Bit`, the runner automatically selects the
+x86 host on 64-bit Windows. Install the matching x86 Desktop Runtime.
+An explicit `--dotnet` path takes precedence.
 
-## Reproduzierbare Eingaben
+### Scripted input
 
-Für Smoke-Tests steht `--input-script` zur Verfügung. Es ersetzt den realen
-Terminalkanal durch `ScriptedTerminal` und benötigt deshalb keine interaktive
-Konsole. Beispiel `input.json`:
+`--input-script` reads a JSON array. Each step specifies exactly one of `text`,
+`key` or `click`. Click coordinates count terminal cells from the top left,
+starting at zero.
 
 ```json
 [
-  { "text": "Ada" },
+  { "text": "Example" },
   { "key": "Tab" },
-  { "key": "Enter" },
-  { "key": "Escape" }
+  { "click": { "x": 12, "y": 4 } }
 ]
 ```
 
-Ein Schritt kann alternativ einen Mausklick in nullbasierten Terminal-Zellkoordinaten
-enthalten, etwa `{ "click": { "x": 39, "y": 16 } }`. Pro Schritt ist genau eine
-der Angaben `text`, `key` oder `click` erlaubt.
+## Application compatibility
 
-```powershell
-dotnet build samples/PlainWinForms
-.\.artifacts\TextForms.Runner\TextForms.Runner.exe --input-script input.json --capture output.vt samples/PlainWinForms/bin/Debug/net48/PlainWinForms.exe
-```
+The runner uses `dotnet exec` and a .NET startup hook to load TextForms before
+`Main`. The hook redirects `Application.Run` to a terminal session. Existing
+startup hooks are preserved. Applications must allow startup hooks.
 
-`--capture` schreibt bei Skripteingaben die ausgegebenen VT-Sequenzen, bei einem
-echten Terminal den letzten virtuellen Bildschirm. Das Testsample beendet sich
-absichtlich mit Exitcode 17. Die Anwendung selbst hat keine TextForms-Referenz.
+### .NET 8 and later
 
-```powershell
-dotnet test tests/TextForms.Runner.Tests -c Release
-```
+For a framework-dependent application, pass the managed DLL or its apphost EXE.
+The runner loads the DLL alongside the apphost and uses the application's
+`.runtimeconfig.json`.
 
-Die Runner-Tests bauen die drei Testziele selbst. Zum Bauen aller Testziele wird
-das .NET-10-SDK benötigt; die .NET-Framework-Referenzassemblies kommen aus NuGet.
-Ein interaktiver Test mit einer konkreten Fremdanwendung über SSH bleibt eine
-zusätzliche Prüfung neben diesen automatisierten Prozess-Tests.
+For supported single-file EXEs, including self-contained bundles, the runner
+extracts the application to `%LOCALAPPDATA%\TextForms\Runner\Bundles` and uses
+an installed Desktop Runtime. The application base directory points to the
+cached copy. Files next to the original EXE that are outside the bundle stay
+in place. Applications that rely on those files or on the original EXE path
+may need adjustments.
 
-Der veröffentlichte Runner wurde außerdem mit der klassischen 4.8-Test-EXE in
-einer lokalen PTY bedient: Text eingeben, mit Tab zum Button wechseln, Enter
-für den Eventhandler und Escape zum Schließen. Das Ergebnis war `Hello, Ada!`
-ohne native Formular-Handles. Für diese PTY wurde `TERM=xterm-256color` gesetzt;
-der Tool-Standard `TERM=dumb` wird vom Terminalbackend erwartungsgemäß abgewiesen.
+### .NET Framework
+
+A managed EXE without a `.runtimeconfig.json` runs on modern .NET using the
+runner's runtime configuration. CLR 4 features such as remoting, additional
+application domains, GAC lookup and binding redirects may be unavailable.
+
+The runner can adapt specific calls to the legacy `Mutex` constructor with
+`MutexSecurity` and references to `ProtectedMemory` and `MemoryProtectionScope`.
+It changes only a cached copy of the entry assembly under
+`%LOCALAPPDATA%\TextForms\Runner\LegacyApis`. The loaded assembly path changes,
+which can affect integrity checks. The application base directory, private
+assembly lookup and `.exe.config` path still refer to the original directory.
+
+The resource reader supports common legacy WinForms resources such as bitmaps,
+icons, fonts and layout values. It does not enable general `BinaryFormatter`
+deserialization.
+
+## Limitations
+
+- The runner supports one UI thread. It cannot attach to a running window.
+- WPF, native executables, Native AOT, mixed-mode C++/CLI and unpackaged
+  self-contained deployments are unsupported.
+- Custom drawing, ActiveX, embedded browsers and controls that depend on native
+  window handles may render incorrectly or fail to work.
+- Hosting the application through `dotnet` can affect the process path, native
+  DLL lookup and application restarts.

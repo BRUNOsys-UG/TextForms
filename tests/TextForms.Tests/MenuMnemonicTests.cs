@@ -46,7 +46,7 @@ public sealed class MenuMnemonicTests
         help.DropDownItems.Add("Help Contents");
         int donations = 0;
         help.DropDownItems.Add("&Donate...", null, (_, _) => donations++);
-        help.DropDownItems.Add("&About KeePass");
+        help.DropDownItems.Add("&About This App");
         menu.Items.Add(help);
         form.Controls.Add(menu);
         form.MainMenuStrip = menu;
@@ -54,7 +54,7 @@ public sealed class MenuMnemonicTests
         tui.Terminal.Press(ConsoleKey.H, ConsoleModifiers.Alt);
         tui.Pump();
         Point donate = tui.Find("Donate...");
-        Point about = tui.Find("About KeePass");
+        Point about = tui.Find("About This App");
         Assert.Equal(tui.Session.Options.Theme.MenuMnemonicText, tui.Session.Screen[donate.X, donate.Y].Style.Foreground);
         Assert.Equal(tui.Session.Options.Theme.MenuMnemonicText, tui.Session.Screen[about.X, about.Y].Style.Foreground);
         tui.Terminal.Type("d");
